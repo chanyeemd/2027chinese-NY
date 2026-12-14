@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>超級祝福｜新年祝賀彈幕牆</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --surface-color: #f8f9fa;
+      --border-color: #e5e7eb;
+      --text-main: #18181b;
+      --text-muted: #71717a;
+      --accent-red: #d92b2b;
+      --input-bar-height: 112px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* 字體風格類別 */
+    .font-sans {
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .font-serif {
+      font-family: "Noto Serif TC", "PMingLiU", "MingLiU", serif;
+    }
+    .font-rounded {
+      font-family: "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", sans-serif;
+      letter-spacing: 0.03em;
+    }
+    .font-handwriting {
+      font-family: "LXGW WenKai TC", cursive, "Noto Sans TC", sans-serif;
+      font-style: italic;
+    }
+
+    /* 背景微浮水印 */
+    .watermark {
+      position: fixed;
+      inset: 0;
+      bottom: var(--input-bar-height);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      opacity: 0.05;
+    }
+
+    .watermark-title {
+      font-size: clamp(2.5rem, 8vw, 5.5rem);
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      color: #18181b;
+    }
+
+    .watermark-sub {
+      font-size: clamp(0.9rem, 2.2vw, 1.3rem);
+      letter-spacing: 0.4em;
+      margin-top: 0.5rem;
+      color: #18181b;
+    }
+
+    /* 彈幕舞台 */
+    #danmaku-stage {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: calc(100% - var(--input-bar-height));
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .danmaku-item {
+      position: absolute;
+      left: 100%;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      font-size: clamp(1.05rem, 2.5vw, 1.65rem);
+      line-height: 1.35;
+      text-shadow:
+        -1px -1px 0 rgba(255, 255, 255, 0.92),
+         1px -1px 0 rgba(255, 255, 255, 0.92),
+        -1px  1px 0 rgba(255, 255, 255, 0.92),
+         1px  1px 0 rgba(255, 255, 255, 0.92),
+         0 2px 6px rgba(0, 0, 0, 0.08);
+      will-change: transform;
+      animation-name: flyLeft;
+      animation-timing-function: linear;
+      animation-fill-mode: forwards;
+    }
+
+    .danmaku-author {
+      font-size: 0.78em;
+      opacity: 0.72;
+      font-weight: 400;
+    }
+
+    .danmaku-bold {
+      font-weight: 700;
+    }
+
+    @keyframes flyLeft {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(calc(-100vw - 100%), 0, 0);
+      }
+    }
+
+    /* 大螢幕純看模式 (?mode=screen) */
+    body.screen-mode {
+      --input-bar-height: 0px;
+    }
+    body.screen-mode #chat-dock {
+      display: none !important;
+    }
+    body.screen-mode .danmaku-item {
+      font-size: clamp(1.5rem, 3.2vw, 2.6rem);
+    }
+
+    /* 聊天室底部輸入區 */
+    #chat-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-color);
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 640px;
+      padding: 8px 12px 10px;
+    }
+
+    /* 可收合樣式抽屜 */
+    #style-drawer {
+      display: none;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 0.85rem;
+    }
+
+    #style-drawer.open {
+      display: block;
+    }
+
+    .style-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .style-row + .style-row {
+      margin-top: 10px;
+    }
+
+    .style-label {
+      color: var(--text-muted);
+      min-width: 42px;
+      font-size: 0.8rem;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .color-dot.active {
+      border-color: #18181b;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 2px #fff inset;
+    }
+
+    .chip-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--accent-red);
+      color: #fff;
+      border-color: var(--accent-red);
+    }
+
+    /* 上方兩欄輸入器 */
+    .input-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .name-input {
+      flex: 1;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--surface-color);
+      outline: none;
+    }
+
+    .name-input:focus, .msg-input:focus {
+      border-color: var(--accent-red);
+      background: #fff;
+    }
+
+    .style-toggle-btn {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .style-toggle-btn.active {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+      background: #fef2f2;
+    }
+
+    .msg-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .msg-input {
+      flex: 1;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      font-size: 0.95rem;
+      background: var(--surface-color);
+      outline: none;
+    }
+
+    .send-btn {
+      height: 40px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 20px;
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+
+    .send-btn:disabled {
+      background: #d4d4d8;
+      cursor: not-allowed;
+    }
+
+    .status-hint {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      min-height: 16px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .status-hint.error {
+      color: var(--accent-red);
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark">
+    <div class="watermark-title">超級祝福</div>
+    <div class="watermark-sub">HAPPY NEW YEAR</div>
+  </div>
+
+  <main id="danmaku-stage" aria-live="off"></main>
+
+  <section id="chat-dock">
+    <div class="chat-container">
+      <div id="style-drawer">
+        <div class="style-row">
+          <span class="style-label">顏色</span>
+          <button type="button" class="color-dot active" data-color="#D92B2B" style="background:#D92B2B" title="春聯紅"></button>
+          <button type="button" class="color-dot" data-color="#D97706" style="background:#D97706" title="琥珀金"></button>
+          <button type="button" class="color-dot" data-color="#15803D" style="background:#15803D" title="松柏綠"></button>
+          <button type="button" class="color-dot" data-color="#1D4ED8" style="background:#1D4ED8" title="皇家藍"></button>
+          <button type="button" class="color-dot" data-color="#6D28D9" style="background:#6D28D9" title="绛紫"></button>
+          <button type="button" class="color-dot" data-color="#18181B" style="background:#18181B" title="墨黑"></button>
+        </div>
+        <div class="style-row">
+          <span class="style-label">字體</span>
+          <button type="button" class="chip-btn font-chip active" data-font="sans">黑體</button>
+          <button type="button" class="chip-btn font-chip" data-font="serif">明體</button>
+          <button type="button" class="chip-btn font-chip" data-font="rounded">圓體</button>
+          <button type="button" class="chip-btn font-chip" data-font="handwriting">手寫感</button>
+          <button type="button" class="chip-btn" id="bold-toggle">粗體</button>
+        </div>
+      </div>
+
+      <form id="blessing-form" class="input-stack" novalidate>
+        <div class="name-row">
+          <input
+            id="nickname-input"
+            class="name-input"
+            type="text"
+            maxlength="12"
+            placeholder="你的名字（必填，最多 12 字）"
+            required
+          />
+          <button type="button" id="style-toggle" class="style-toggle-btn">字體／顏色</button>
+        </div>
+        <div class="msg-row">
+          <input
+            id="message-input"
+            class="msg-input"
+            type="text"
+            maxlength="40"
+            placeholder="寫下你的新年超級祝福（必填，最多 40 字）"
+            required
+          />
+          <button type="submit" id="send-btn" class="send-btn" disabled>送出</button>
+        </div>
+      </form>
+
+      <div class="status-hint">
+        <span id="status-text">單機測試模式｜每人每 1 分鐘可發送 1 次祝福</span>
+        <span id="char-count">0/40</span>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const COOLDOWN_MS = 60 * 1000;
+    const STORAGE_KEY_LAST_SENT = "super_blessing_last_sent_at";
+
+    // 15 則預設種子彈幕（先放在本機測試，之後接 Supabase 時改從資料庫讀取）
+    const SEED_BLESSINGS = [
+      { nickname: "承億旅人", message: "新年快樂！願每一趟旅程都遇見好風景與好天氣。", color: "#D92B2B", is_bold: true, font_style: "serif" },
+      { nickname: "阿昇", message: "新的一年財源滾滾來，想做的事都能順利落地！", color: "#D97706", is_bold: true, font_style: "rounded" },
+      { nickname: "小茶", message: "祝大家平安健康、睡到自然醒、天天都有好心情～", color: "#15803D", is_bold: false, font_style: "handwriting" },
+      { nickname: "路過的大俠", message: "今年不內耗，只賺錢跟快樂！", color: "#1D4ED8", is_bold: true, font_style: "sans" },
+      { nickname: "桃城居民", message: "新年新氣象，吃飽睡好精神百倍！", color: "#6D28D9", is_bold: false, font_style: "serif" },
+      { nickname: "深夜咖啡因", message: "願新年的每一杯黑咖啡都能帶來好靈感。", color: "#18181B", is_bold: false, font_style: "sans" },
+      { nickname: "紅包獵人", message: "祝各位紅包拿到手軟，刮刮樂張張中獎！", color: "#DC2626", is_bold: true, font_style: "rounded" },
+      { nickname: "山風", message: "把去年的煩惱留在昨天，新的一年輕裝出發。", color: "#0F766E", is_bold: false, font_style: "handwriting" },
+      { nickname: "快樂小狗", message: "汪汪報喜！新的一年好運連連擋不住！", color: "#EA580C", is_bold: true, font_style: "rounded" },
+      { nickname: "慢旅者", message: "不趕路，也能抵達想去的地方，新年安康。", color: "#374151", is_bold: false, font_style: "serif" },
+      { nickname: "超級幸運星", message: "今年所有的小心願都會悄悄成真！", color: "#BE185D", is_bold: true, font_style: "handwriting" },
+      { nickname: "光影紀錄者", message: "願新的一年拍下更多值得珍藏的瞬間。", color: "#1E40AF", is_bold: false, font_style: "sans" },
+      { nickname: "甜度一分", message: "祝大家新的一年甜而不膩、好運剛剛好。", color: "#B45309", is_bold: false, font_style: "rounded" },
+      { nickname: "守歲人", message: "跨年倒數順利，新的一年步步高升！", color: "#991B1B", is_bold: true, font_style: "serif" },
+      { nickname: "匿名好朋友", message: "不管在哪裡，都祝你新的一年閃閃發亮！", color: "#111827", is_bold: true, font_style: "sans" }
+    ];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isScreenMode = urlParams.get("mode") === "screen";
+    if (isScreenMode) {
+      document.body.classList.add("screen-mode");
+    }
+
+    const styleState = {
+      color: "#D92B2B",
+      font_style: "sans",
+      is_bold: false
+    };
+
+    let masterPool = [...SEED_BLESSINGS];
+    let shufflePool = [];
+    const priorityQueue = [];
+    let laneIndex = 0;
+
+    const stageEl = document.getElementById("danmaku-stage");
+    const formEl = document.getElementById("blessing-form");
+    const nickInput = document.getElementById("nickname-input");
+    const msgInput = document.getElementById("message-input");
+    const sendBtn = document.getElementById("send-btn");
+    const statusText = document.getElementById("status-text");
+    const charCount = document.getElementById("char-count");
+    const styleToggle = document.getElementById("style-toggle");
+    const styleDrawer = document.getElementById("style-drawer");
+    const boldToggle = document.getElementById("bold-toggle");
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getNextItem() {
+      if (priorityQueue.length > 0) {
+        return priorityQueue.shift();
+      }
+      if (masterPool.length === 0) return null;
+      if (shufflePool.length === 0) {
+        shufflePool = shuffleArray(masterPool);
+      }
+      return shufflePool.pop();
+    }
+
+    function getLaneCount() {
+      const stageHeight = stageEl.clientHeight || window.innerHeight;
+      const laneHeight = isScreenMode ? 64 : 46;
+      return Math.max(4, Math.floor((stageHeight - 24) / laneHeight));
+    }
+
+    function emitDanmaku(item) {
+      if (!item) return;
+      const lanes = getLaneCount();
+      const currentLane = laneIndex % lanes;
+      laneIndex += 1;
+
+      const el = document.createElement("div");
+      el.className = `danmaku-item font-${item.font_style || "sans"} ${item.is_bold ? "danmaku-bold" : ""}`;
+      el.style.color = item.color || "#D92B2B";
+
+      const topPx = 14 + currentLane * (isScreenMode ? 64 : 46);
+      el.style.top = `${topPx}px`;
+
+      const durationSec = (9 + Math.random() * 4).toFixed(1);
+      el.style.animationDuration = `${durationSec}s`;
+
+      const authorSpan = document.createElement("span");
+      authorSpan.className = "danmaku-author";
+      authorSpan.textContent = `${item.nickname}：`;
+
+      const msgSpan = document.createElement("span");
+      msgSpan.textContent = item.message;
+
+      el.appendChild(authorSpan);
+      el.appendChild(msgSpan);
+      stageEl.appendChild(el);
+
+      el.addEventListener("animationend", () => {
+        el.remove();
+      });
+    }
+
+    function startDanmakuLoop() {
+      const intervalMs = isScreenMode ? 1300 : 1650;
+      setInterval(() => {
+        const next = getNextItem();
+        if (next) emitDanmaku(next);
+      }, intervalMs);
+    }
+
+    function getRemainingCooldownSec() {
+      const lastSent = Number(localStorage.getItem(STORAGE_KEY_LAST_SENT) || 0);
+      const elapsed = Date.now() - lastSent;
+      if (elapsed < COOLDOWN_MS) {
+        return Math.ceil((COOLDOWN_MS - elapsed) / 1000);
+      }
+      return 0;
+    }
+
+    function updateSubmitState() {
+      const hasNick = nickInput.value.trim().length > 0;
+      const hasMsg = msgInput.value.trim().length > 0;
+      const remSec = getRemainingCooldownSec();
+
+      charCount.textContent = `${msgInput.value.length}/40`;
+
+      if (remSec > 0) {
+        sendBtn.disabled = true;
+        statusText.textContent = `冷卻中，請等 ${remSec} 秒後再送出`;
+        statusText.classList.add("error");
+      } else {
+        sendBtn.disabled = !(hasNick && hasMsg);
+        statusText.textContent = "單機測試模式｜每人每 1 分鐘可發送 1 次祝福";
+        statusText.classList.remove("error");
+      }
+    }
+
+    setInterval(updateSubmitState, 1000);
+    nickInput.addEventListener("input", updateSubmitState);
+    msgInput.addEventListener("input", updateSubmitState);
+
+    styleToggle.addEventListener("click", () => {
+      const isOpen = styleDrawer.classList.toggle("open");
+      styleToggle.classList.toggle("active", isOpen);
+    });
+
+    document.querySelectorAll(".color-dot").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".color-dot").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        styleState.color = btn.dataset.color;
+      });
+    });
+
+    document.querySelectorAll(".font-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".font-chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        styleState.font_style = btn.dataset.font;
+      });
+    });
+
+    boldToggle.addEventListener("click", () => {
+      styleState.is_bold = !styleState.is_bold;
+      boldToggle.classList.toggle("active", styleState.is_bold);
+    });
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nickname = nickInput.value.trim();
+      const message = msgInput.value.trim();
+
+      if (!nickname || !message) return;
+      if (getRemainingCooldownSec() > 0) {
+        updateSubmitState();
+        return;
+      }
+
+      const newItem = {
+        nickname,
+        message,
+        color: styleState.color,
+        is_bold: styleState.is_bold,
+        font_style: styleState.font_style
+      };
+
+      localStorage.setItem(STORAGE_KEY_LAST_SENT, String(Date.now()));
+      msgInput.value = "";
+      updateSubmitState();
+
+      masterPool.unshift(newItem);
+      priorityQueue.unshift(newItem);
+      emitDanmaku(newItem);
+
+      statusText.textContent = "祝福已飛上彈幕牆！（目前為本機測試，重新整理會回到初始池）";
+    });
+
+    shufflePool = shuffleArray(masterPool);
+    for (let i = 0; i < Math.min(5, shufflePool.length); i++) {
+      setTimeout(() => {
+        const item = shufflePool.pop();
+        if (item) emitDanmaku(item);
+      }, i * 450);
+    }
+    startDanmakuLoop();
+    updateSubmitState();
+  </script>
+</body>
+</html>
